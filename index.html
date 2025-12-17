@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Собери Гыз Галасы</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:linear-gradient(#0b2a4a,#081d33);
+  color:#fff;
+  text-align:center;
+}
+.screen{display:none;min-height:100vh;padding:20px}
+.active{display:block}
+h1,h2{margin-top:20px}
+
+.puzzle{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:5px;
+  margin-top:20px;
+  max-width:360px;
+  margin-left:auto;
+  margin-right:auto;
+}
+.piece{
+  width:calc(50% - 5px);
+  height:120px;
+  background-size:360px 360px;
+  border-radius:8px;
+  cursor:pointer;
+  transition:transform .2s;
+}
+.piece:hover{transform:scale(1.05)}
+
+button{
+  margin-top:20px;
+  padding:10px 20px;
+  font-size:16px;
+  border:none;
+  border-radius:10px;
+  background:#4fc3f7;
+  color:#003;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div id="start" class="screen active">
+  <h1>🧩 Собери Гыз Галасы</h1>
+  <p>3 уровня — 3 фотографии</p>
+  <button onclick="startLevel(0)">Начать</button>
+</div>
+
+<div id="game" class="screen">
+  <h2 id="levelTitle"></h2>
+  <div class="puzzle" id="puzzle"></div>
+</div>
+
+<div id="finish" class="screen">
+  <h1>🎉 Все уровни пройдены!</h1>
+</div>
+
+<script>
+const images = [
+  'https://cdn.ruwiki.ru/commonswiki/files/thumb/3/39/Baku_Maiden_Tower_004_7736.jpg/1200px-Baku_Maiden_Tower_004_7736.jpg',
+  'https://tury.ru/turyclub.img.php?src=7786c37b1057e8daa197cb1d7cc8aec7%2FkbHcpYwX%2F5lf5hyMfQy.jpg&img=6ca5b8e6e26d10675bb183be344abda7&.jpg',
+  'https://terra-z.com/wp-content/uploads/2019/03/gyz_galasy.jpg'
+];
+
+let level = 0;
+let order = [];
+let selected = null;
+
+function startLevel(l){
+  level = l;
+  order = shuffle([0,1,2,3,4,5]);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  game.classList.add('active');
+  levelTitle.innerText = 'Уровень ' + (level+1);
+  draw();
+}
+
+function draw(){
+  puzzle.innerHTML = '';
+  order.forEach((pos,i)=>{
+    const d = document.createElement('div');
+    d.className = 'piece';
+    d.style.backgroundImage = `url(${images[level]})`;
+    let row = Math.floor(pos / 2);
+    let col = pos % 2;
+    d.style.backgroundPosition = `-${col*180}px -${row*120}px`;
+    d.onclick = ()=>clickPiece(i);
+    puzzle.appendChild(d);
+  });
+}
+
+function clickPiece(i){
+  if(selected===null){
+    selected=i;
+  }else{
+    [order[selected],order[i]]=[order[i],order[selected]];
+    selected=null;
+    draw();
+    check();
+  }
+}
+
+function check(){
+  if(order.join()==='0,1,2,3,4,5'){
+    setTimeout(()=>{
+      if(level<2) startLevel(level+1);
+      else{
+        document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+        finish.classList.add('active');
+      }
+    },500);
+  }
+}
+
+function shuffle(a){
+  return a.sort(()=>Math.random()-0.5);
+}
+</script>
+
+</body>
+</html>
